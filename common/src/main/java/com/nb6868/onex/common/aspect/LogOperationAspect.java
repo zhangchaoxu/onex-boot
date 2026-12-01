@@ -3,6 +3,7 @@ package com.nb6868.onex.common.aspect;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.date.TimeInterval;
 import cn.hutool.core.exceptions.ExceptionUtil;
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
@@ -56,16 +57,22 @@ public class LogOperationAspect {
     // 环境变量，是否将ip转换为区域
     @Value("${onex.log.ip2region.enable:false}")
     private boolean logIp2RegionEnable;
-    @Value("${onex.log.ip2region.pathv4:}")
+    @Value("${onex.log.ip2region.pathv4}")
     private String logIp2RegionFilePathV4;
-    @Value("${onex.log.ip2region.pathv6:}")
+    @Value("${onex.log.ip2region.pathv6}")
     private String logIp2RegionFilePathV6;
 
     @PostConstruct
     public void init() {
         log.info("onex.log.ip2region.enable={}", logIp2RegionEnable);
         log.info("onex.log.ip2region.pathv4={}", logIp2RegionFilePathV4);
+        if (StrUtil.isNotBlank(logIp2RegionFilePathV4)) {
+            log.info("onex.log.ip2region.pathv4,existed={}", FileUtil.exist(logIp2RegionFilePathV4));
+        }
         log.info("onex.log.ip2region.pathv6={}", logIp2RegionFilePathV6);
+        if (StrUtil.isNotBlank(logIp2RegionFilePathV6)) {
+            log.info("onex.log.ip2region.pathv6,existed={}", FileUtil.exist(logIp2RegionFilePathV6));
+        }
         if (logIp2RegionEnable && !StrUtil.isAllBlank(logIp2RegionFilePathV4, logIp2RegionFilePathV6)) {
             TimeInterval timer = DateUtil.timer();
             logIp2RegionEnable = IpRegionUtil.init(logIp2RegionFilePathV4, logIp2RegionFilePathV6);

@@ -48,6 +48,7 @@ public class IpRegionUtil {
                                 .setCachePolicy(Config.VIndexCache)
                                 .setXdbPath(v4File);
                     } else {
+                        log.error("初始化ip2region.xdb文件失败,报错信息:v4定义但不存在" + v4File);
                         return false;
                     }
                 } else {
@@ -70,6 +71,7 @@ public class IpRegionUtil {
                                 .setCachePolicy(Config.VIndexCache)
                                 .setXdbPath(v6File);
                     } else {
+                        log.error("初始化ip2region.xdb文件失败,报错信息:v6定义但不存在" + v6File);
                         return false;
                     }
                 } else {
