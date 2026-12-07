@@ -2,6 +2,7 @@ package com.nb6868.onex.common.util;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.resource.ResourceUtil;
+import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.lionsoul.ip2region.service.Config;
@@ -62,7 +63,7 @@ public class IpRegionUtil {
             if (StrUtil.isNotBlank(v6File)) {
                 InputStream v6Stream = ResourceUtil.getStreamSafe(v6File);
                 ConfigBuilder v6ConfigBuilder = Config.custom()
-                       // .setCachePolicy(Config.VIndexCache)     // 指定缓存策略:  NoCache / VIndexCache / BufferCache
+                        // .setCachePolicy(Config.VIndexCache)     // 指定缓存策略:  NoCache / VIndexCache / BufferCache
                         .setSearchers(15);                       // 设置初始化的查询器数量
                 // .setCacheSliceBytes(int)             // 设置缓存的分片字节数，默认为 50MiB
                 if (null == v6Stream) {
@@ -98,18 +99,20 @@ public class IpRegionUtil {
      */
     public static List<String> getRegionList(String ipStr) {
         List<String> regionList = new ArrayList<>();
-        try {
-            if (StrUtil.isEmpty(ipStr)) {
-                return regionList;
+        if (ObjUtil.isNotNull(ip2Region)) {
+            try {
+                if (StrUtil.isEmpty(ipStr)) {
+                    return regionList;
+                }
+                ipStr = ipStr.trim();
+                String region = ip2Region.search(ipStr);
+                String[] split = region.split("\\|");
+                regionList.addAll(Arrays.asList(split));
+            } catch (Exception e) {
+                log.error("解析ip地址出错", e);
+            } catch (Throwable throwable) {
+                log.error("请引入org.lionsoul.ip2region依赖", throwable);
             }
-            ipStr = ipStr.trim();
-            String region = ip2Region.search(ipStr);
-            String[] split = region.split("\\|");
-            regionList.addAll(Arrays.asList(split));
-        } catch (Exception e) {
-            log.error("解析ip地址出错", e);
-        } catch (Throwable throwable) {
-            log.error("请引入org.lionsoul.ip2region依赖", throwable);
         }
         return regionList;
     }
@@ -122,6 +125,9 @@ public class IpRegionUtil {
      */
     public static String getRegion(String ipStr) {
         if (StrUtil.isBlank(ipStr)) {
+            return null;
+        }
+        if (ObjUtil.isNull(ip2Region)) {
             return null;
         }
         try {
